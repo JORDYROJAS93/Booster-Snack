@@ -1,6 +1,7 @@
 import { ApplicationConfig } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
+import { initializeApp } from 'firebase/app';
 
 const firebaseConfig = {
   apiKey: "TU_API_KEY",
@@ -11,11 +12,11 @@ const firebaseConfig = {
   appId: "TU_APP_ID"
 };
 
+// Inicializa Firebase antes de arrancar Angular
+initializeApp(firebaseConfig);
+
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes),
-    provideFirebaseApp(() => initializeApp(firebaseConfig)),
-    provideAuth(() => getAuth()),
-    provideFirestore(() => getFirestore())
+    provideRouter(routes)
   ]
 };
