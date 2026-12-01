@@ -1,0 +1,52 @@
+@if (cartService.isOpen()) {
+  <div class="drawer-backdrop" (click)="cartService.isOpen.set(false)">
+    <aside class="cart-drawer" (click)="$event.stopPropagation()">
+      <div class="drawer-header">
+        <h2>Tu Carrito</h2>
+        <button (click)="cartService.isOpen.set(false)">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        @for (item of cartService.items(); track item.product.id) {
+          <div class="cart-item">
+            <img [src]="item.product.imageUrl" [alt]="item.product.name" />
+            <div class="item-info">
+              <h4>{{ item.product.name }}</h4>
+              <p>S/. {{ item.product.price.toFixed(2) }}</p>
+              <div class="qty-controls">
+                <button (click)="cartService.updateQuantity(item.product.id, -1)">-</button>
+                <span>{{ item.quantity }}</span>
+                <button (click)="cartService.updateQuantity(item.product.id, 1)">+</button>
+              </div>
+            </div>
+            <button class="btn-remove" (click)="cartService.removeItem(item.product.id)">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        } @empty {
+          <p class="empty-msg">Tu carrito está vacío.</p>
+        }
+      </div>
+
+      @if (cartService.items().length > 0) {
+        <div class="drawer-footer">
+          <div class="total-row">
+            <span>Total:</span>
+            <strong>S/. {{ cartService.totalAmount().toFixed(2) }}</strong>
+          </div>
+
+          @if (authService.user$ | async; as user) {
+            <button class="btn-whatsapp" (click)="cartService.sendOrderToWhatsApp(user.displayName || user.email || 'Cliente')">
+              <i class="bi bi-whatsapp"></i> Enviar pedido por WhatsApp
+            </button>
+          } @else {
+            <p class="auth-notice">Inicia sesión para vincular tu pedido a tu cuenta:</p>
+            <button class="btn-google" (click)="authService.loginWithGoogle()">
+              Iniciar sesión con Google
+            </button>
+          }
+        </div>
+      }
+    </aside>
+  </div>
+}

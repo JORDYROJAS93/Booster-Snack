@@ -1,0 +1,79 @@
+<section class="catalog-section">
+  <h1 class="title">Snacks Naturales para Mascotas</h1>
+
+  <!-- Barra de Filtros -->
+  <div class="filters-bar">
+    <div class="filter-group">
+      <label>Buscar por nombre:</label>
+      <input 
+        type="text" 
+        placeholder="Escribe el nombre..." 
+        [ngModel]="searchTerm()" 
+        (ngModelChange)="searchTerm.set($event); onFilterChange()" />
+    </div>
+
+    <div class="filter-group">
+      <label>Filtrar por categoría:</label>
+      <select [ngModel]="selectedCategory()" (ngModelChange)="selectedCategory.set($event); onFilterChange()">
+        <option value="Todas">Todas</option>
+        <option value="Perros">Perros</option>
+        <option value="Gatos">Gatos</option>
+        <option value="Snacks">Snacks</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Ordenar por:</label>
+      <select [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)">
+        <option value="">-- Selecciona --</option>
+        <option value="price-asc">Precio: Menor a Mayor</option>
+        <option value="price-desc">Precio: Mayor a Menor</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Grilla de Productos con @if y @for -->
+  @if (paginatedProducts().length > 0) {
+    <div class="products-grid">
+      @for (product of paginatedProducts(); track product.id) {
+        <article class="product-card">
+          <div class="image-wrapper">
+            <img 
+              [src]="product.imageUrl" 
+              [alt]="product.name" 
+              onerror="this.src='assets/placeholder-product.png'" />
+          </div>
+
+          <div class="card-body">
+            <h3>{{ product.name }}</h3>
+            <p class="price">S/. {{ product.price.toFixed(2) }}</p>
+
+            <div class="card-actions">
+              <button class="btn-outline">Leer más</button>
+              <button class="btn-buy" (click)="cartService.addToCart(product)">
+                <i class="bi bi-cart-plus"></i> Comprar
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+
+    <!-- Controles de Paginación -->
+    @if (totalPages() > 1) {
+      <div class="pagination">
+        <button [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1)">
+          Anterior
+        </button>
+        <span>Página {{ currentPage() }} de {{ totalPages() }}</span>
+        <button [disabled]="currentPage() === totalPages()" (click)="changePage(currentPage() + 1)">
+          Siguiente
+        </button>
+      </div>
+    }
+  } @else {
+    <div class="empty-state">
+      <p>No se encontraron productos que coincidan con tu búsqueda.</p>
+    </div>
+  }
+</section>
