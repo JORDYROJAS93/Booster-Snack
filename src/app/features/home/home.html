@@ -1,1 +1,151 @@
-<p>home works!</p>
+<section class="home-page">
+  <!-- Hero Principal -->
+  <header class="hero-section">
+    <div class="hero-container">
+      <div class="hero-content">
+        <span class="hero-badge">100 % Natural · Sin conservantes</span>
+        <h1>Amor en cada bocado, salud en cada comida.</h1>
+        <p class="hero-text">
+          Snacks deshidratados y nutritivos elaborados para cuidar el bienestar diario de tu
+          mascota con ingredientes reales y sabor irresistible.
+        </p>
+        <div class="hero-actions">
+          <a routerLink="/productos" class="btn-primary">Ver catálogo</a>
+          <a routerLink="/nosotros" class="btn-secondary">Conoce Booster Snack</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-card">
+          <img
+            src="images/logo/BoosterSnack.png"
+            alt="Logo de Booster Snack"
+            (error)="onImageError($event)"
+          />
+          <div class="hero-card-caption">
+            <strong>Booster Snack</strong>
+            <span>Premios saludables para perros y gatos</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Beneficios / Por qué elegirnos -->
+  <section class="benefits-section" aria-labelledby="benefits-title">
+    <div class="section-container">
+      <div class="section-header">
+        <h2 id="benefits-title">¿Por qué elegir Booster Snack?</h2>
+        <p>Calidad pensada para la salud, digestión y felicidad de tus engreídos.</p>
+      </div>
+
+      <div class="benefits-grid">
+        <article class="benefit-card">
+          <div class="benefit-icon">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <h3>Ingredientes Naturales</h3>
+          <p>Sin colorantes, saborizantes ni conservantes artificiales añadidos.</p>
+        </article>
+
+        <article class="benefit-card">
+          <div class="benefit-icon">
+            <i class="bi bi-heart-pulse"></i>
+          </div>
+          <h3>Deshidratación Cuidada</h3>
+          <p>Conserva mejor los nutrientes y el aroma natural de cada proteína y vegetal.</p>
+        </article>
+
+        <article class="benefit-card">
+          <div class="benefit-icon">
+            <i class="bi bi-whatsapp"></i>
+          </div>
+          <h3>Pedido Rápido y Directo</h3>
+          <p>Arma tu carrito en segundos y confirma tu pedido fácilmente por WhatsApp.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categorías Rápidas -->
+  <section class="categories-section" aria-labelledby="categories-title">
+    <div class="section-container">
+      <div class="section-header">
+        <h2 id="categories-title">Explora por categoría</h2>
+        <p>Encuentra opciones ideales para cada etapa y preferencia.</p>
+      </div>
+
+      <div class="categories-list">
+        @for (cat of categories(); track cat) {
+          <a
+            routerLink="/productos"
+            [queryParams]="{ categoria: cat }"
+            class="category-pill"
+          >
+            {{ cat }}
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Productos Destacados -->
+  <section class="featured-section" aria-labelledby="featured-title">
+    <div class="section-container">
+      <div class="section-header-row">
+        <div>
+          <h2 id="featured-title">Productos destacados</h2>
+          <p>Los favoritos de nuestros clientes y sus mascotas.</p>
+        </div>
+        <a routerLink="/productos" class="link-all">Ver todos →</a>
+      </div>
+
+      @if (featuredProducts().length > 0) {
+        <div class="featured-grid">
+          @for (product of featuredProducts(); track product.id) {
+            <article class="product-card">
+              <div class="product-image">
+                <img
+                  [src]="getProductImage(product.imageUrl)"
+                  [alt]="product.name"
+                  (error)="onImageError($event)"
+                />
+              </div>
+
+              <div class="product-body">
+                <span class="product-category">{{ product.category }}</span>
+                <h3>{{ product.name }}</h3>
+                <p class="product-price">S/. {{ product.price.toFixed(2) }}</p>
+
+                <button
+                  type="button"
+                  class="btn-buy"
+                  (click)="cartService.addToCart(product)"
+                >
+                  <i class="bi bi-cart-plus"></i> Agregar al carrito
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="empty-featured">
+          <p>Pronto verás aquí nuestros snacks destacados.</p>
+          <a routerLink="/productos" class="btn-primary">Ir a productos</a>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Llamado a la acción final -->
+  <section class="cta-banner">
+    <div class="cta-box">
+      <h2>¿Listo para consentir a tu mascota?</h2>
+      <p>Revisa todo nuestro catálogo o escríbenos para consultas y pedidos especiales.</p>
+      <div class="cta-actions">
+        <a routerLink="/productos" class="btn-primary">Comprar ahora</a>
+        <a routerLink="/contacto" class="btn-outline-light">Contáctanos</a>
+      </div>
+    </div>
+  </section>
+</section>

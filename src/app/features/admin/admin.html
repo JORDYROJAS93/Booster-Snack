@@ -1,112 +1,238 @@
 <section class="admin-page">
-  <h1>Panel de Administración - Booster Snack</h1>
-
-  <form class="admin-form" (ngSubmit)="onSaveProduct()">
-    <div class="field">
-      <label for="prod-name">Nombre del producto</label>
-      <input
-        id="prod-name"
-        type="text"
-        [ngModel]="name()"
-        (ngModelChange)="name.set($event)"
-        name="name"
-        required
-      />
+  <div class="admin-topbar">
+    <div>
+      <h1>Panel de Administración - Booster Snack</h1>
+      <p class="subtitle">Productos registrados: {{ products().length }}</p>
     </div>
 
-    <div class="field">
-      <label for="prod-price">Precio (S/.)</label>
-      <input
-        id="prod-price"
-        type="number"
-        step="0.01"
-        [ngModel]="price()"
-        (ngModelChange)="price.set($event)"
-        name="price"
-        required
-      />
-    </div>
-
-    <div class="field">
-      <label for="prod-category">Categoría</label>
-      <select
-        id="prod-category"
-        [ngModel]="category()"
-        (ngModelChange)="category.set($event)"
-        name="category"
-      >
-        <option value="Perros">Perros</option>
-        <option value="Gatos">Gatos</option>
-        <option value="Snacks">Snacks</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label for="prod-stock">Stock</label>
-      <input
-        id="prod-stock"
-        type="number"
-        [ngModel]="stock()"
-        (ngModelChange)="stock.set($event)"
-        name="stock"
-      />
-    </div>
-
-    <div class="field full">
-      <label for="prod-img">Ruta de imagen (ej. images/productos/pollo.png)</label>
-      <input
-        id="prod-img"
-        type="text"
-        [ngModel]="imageUrl()"
-        (ngModelChange)="imageUrl.set($event)"
-        name="imageUrl"
-        placeholder="images/productos/pollo.png"
-      />
-    </div>
-
-    <div class="field full">
-      <label for="prod-desc">Descripción</label>
-      <textarea
-        id="prod-desc"
-        rows="2"
-        [ngModel]="description()"
-        (ngModelChange)="description.set($event)"
-        name="description"
-      ></textarea>
-    </div>
-
-    <div class="field full form-actions">
-      <button type="submit" [disabled]="saving()">
-        {{ saving() ? 'Guardando...' : (editingId() ? 'Guardar cambios' : 'Agregar producto') }}
-      </button>
-
-      @if (editingId()) {
-        <button type="button" class="btn-secondary" (click)="cancelEdit()">
-          Cancelar
-        </button>
-      }
-    </div>
-
-    @if (statusMessage()) {
-      <p class="status-msg full">{{ statusMessage() }}</p>
-    }
-  </form>
-
-  <h2>Productos registrados ({{ products().length }})</h2>
-  <div class="admin-list">
-    @for (item of products(); track item.id) {
-      <div class="admin-row">
-        <div class="row-info">
-          <strong>{{ item.name }}</strong>
-          <span>{{ item.category }} — S/. {{ item.price.toFixed(2) }} (Stock: {{ item.stock ?? 0 }})</span>
-        </div>
-        <div class="row-actions">
-          <button type="button" class="btn-edit" (click)="startEdit(item)">Editar</button>
-          <button type="button" class="btn-delete" (click)="onDeleteProduct(item.id)">Eliminar</button>
-        </div>
-      </div>
-    } @empty {
-      <p>Aún no hay productos en Firestore.</p>
-    }
+    <button type="button" class="btn-primary" (click)="openCreateModal()">
+      + Agregar producto
+    </button>
   </div>
+
+  @if (statusMessage() && !isModalOpen()) {
+    <p class="status-banner">{{ statusMessage() }}</p>
+  }
+
+  <!-- 1. Tabla principal de productos -->
+  <div class="table-responsive">
+    <table class="products-table">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Categoría</th>
+          <th>Precio</th>
+          <th>Stock</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of products(); track item.id) {
+          <tr>
+            <td class="col-product">
+              <img
+                [src]="item.imageUrl || 'images/logo/BoosterSnack.png'"
+                [alt]="item.name"
+                class="thumb"
+              />
+              <div>
+                <strong>{{ item.name }}</strong>
+                @if (item.description) {
+                  <small class="desc-preview">{{ item.description }}</small>
+                }
+              </div>
+            </td>
+            <td>{{ item.category }}</td>
+            <td>S/. {{ item.price.toFixed(2) }}</td>
+            <td>
+              <div class="stock-cell">
+                <button
+                  type="button"
+                  class="stock-btn"
+                  [disabled]="updatingStockId() === item.id || (item.stock ?? 0) <= 0"
+                  (click)="adjustStock(item, -1)"
+                  aria-label="Restar stock"
+                >
+                  -
+                </button>
+                <span class="stock-value">{{ item.stock ?? 0 }}</span>
+                <button
+                  type="button"
+                  class="stock-btn"
+                  [disabled]="updatingStockId() === item.id"
+                  (click)="adjustStock(item, 1)"
+                  aria-label="Sumar stock"
+                >
+                  +
+                </button>
+              </div>
+            </td>
+            <td class="actions-cell">
+              <button type="button" class="btn-edit" (click)="openEditModal(item)">
+                Editar
+              </button>
+              <button type="button" class="btn-delete" (click)="onDeleteProduct(item.id)">
+                Eliminar
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="empty-row">
+              Aún no hay productos registrados. Usa "+ Agregar producto" para crear el primero.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 2. Modal para agregar o editar producto -->
+  @if (isModalOpen()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>{{ editingId() ? 'Editar producto' : 'Agregar producto' }}</h2>
+          <button
+            type="button"
+            class="modal-close"
+            (click)="closeModal()"
+            aria-label="Cerrar modal"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form class="admin-form" (ngSubmit)="onSaveProduct()">
+          <div class="field">
+            <label for="prod-name">Nombre del producto</label>
+            <input
+              id="prod-name"
+              type="text"
+              [ngModel]="name()"
+              (ngModelChange)="name.set($event)"
+              name="name"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="prod-price">Precio (S/.)</label>
+            <input
+              id="prod-price"
+              type="number"
+              step="0.01"
+              [ngModel]="price()"
+              (ngModelChange)="price.set($event)"
+              name="price"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="prod-category">Categoría</label>
+            <div class="category-controls">
+              <select
+                id="prod-category"
+                [ngModel]="category()"
+                (ngModelChange)="category.set($event)"
+                name="category"
+              >
+                @for (cat of availableCategories(); track cat) {
+                  <option [value]="cat">{{ cat }}</option>
+                }
+              </select>
+
+              <button
+                type="button"
+                class="btn-secondary"
+                (click)="showNewCategoryInput.set(!showNewCategoryInput())"
+              >
+                + Nueva
+              </button>
+            </div>
+
+            @if (showNewCategoryInput()) {
+              <div class="new-category-row">
+                <input
+                  type="text"
+                  placeholder="Ej. Cachorros"
+                  [ngModel]="newCategoryName()"
+                  (ngModelChange)="newCategoryName.set($event)"
+                  name="newCategoryName"
+                  (keydown.enter)="$event.preventDefault(); addCategory()"
+                />
+                <button type="button" (click)="addCategory()">Crear</button>
+              </div>
+            }
+
+            @if (customCategories().length > 0) {
+              <div class="custom-cats-list">
+                @for (c of customCategories(); track c) {
+                  <span class="cat-chip">
+                    {{ c }}
+                    <button
+                      type="button"
+                      (click)="removeCustomCategory(c)"
+                      title="Quitar categoría nueva"
+                    >
+                      ✕
+                    </button>
+                  </span>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="field">
+            <label for="prod-stock">Stock inicial</label>
+            <input
+              id="prod-stock"
+              type="number"
+              min="0"
+              [ngModel]="stock()"
+              (ngModelChange)="stock.set($event)"
+              name="stock"
+            />
+          </div>
+
+          <div class="field full">
+            <label for="prod-img">Ruta de imagen (ej. images/productos/pollo.png)</label>
+            <input
+              id="prod-img"
+              type="text"
+              [ngModel]="imageUrl()"
+              (ngModelChange)="imageUrl.set($event)"
+              name="imageUrl"
+              placeholder="images/productos/pollo.png"
+            />
+          </div>
+
+          <div class="field full">
+            <label for="prod-desc">Descripción</label>
+            <textarea
+              id="prod-desc"
+              rows="2"
+              [ngModel]="description()"
+              (ngModelChange)="description.set($event)"
+              name="description"
+            ></textarea>
+          </div>
+
+          @if (statusMessage()) {
+            <p class="status-msg full">{{ statusMessage() }}</p>
+          }
+
+          <div class="field full form-actions">
+            <button type="button" class="btn-secondary" (click)="closeModal()">
+              Cancelar
+            </button>
+            <button type="submit" class="btn-primary" [disabled]="saving()">
+              {{ saving() ? 'Guardando...' : (editingId() ? 'Guardar cambios' : 'Guardar producto') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
 </section>

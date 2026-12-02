@@ -28,7 +28,11 @@
       <div class="drawer-body">
         @for (item of cartService.items(); track item.product.id) {
           <div class="cart-item">
-            <img [src]="item.product.imageUrl" [alt]="item.product.name" />
+            <img
+              [src]="item.product.imageUrl || defaultProductImage"
+              [alt]="item.product.name"
+              (error)="onImageError($event)"
+            />
             <div class="item-info">
               <h4>{{ item.product.name }}</h4>
               <p>S/. {{ item.product.price.toFixed(2) }}</p>

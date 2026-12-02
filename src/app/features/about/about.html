@@ -1,1 +1,56 @@
-<p>about works!</p>
+<section class="about-page">
+  <div class="about-container">
+    <header class="about-header">
+      <h1>Sobre Nosotros</h1>
+      <p class="subtitle">Amor en cada bocado, salud en cada comida.</p>
+    </header>
+
+    <!-- Bloque 1: ¿Quiénes somos? -->
+    <article class="story-row">
+      <div class="story-media">
+        <img
+          src="images/nosotros/quienes-somos.jpg"
+          alt="Persona descansando con su cachorro en el campo"
+          (error)="onImageError($event)"
+        />
+      </div>
+      <div class="story-content">
+        <h2>¿Quiénes somos?</h2>
+        <p>
+          En <strong>Booster Snack</strong> nos especializamos en snacks naturales y saludables
+          para mascotas. Nuestro compromiso es ofrecer productos deshidratados, sin conservantes
+          ni químicos artificiales, ideales para premiar y cuidar el bienestar de tus compañeros
+          peludos.
+        </p>
+      </div>
+    </article>
+
+    <!-- Bloque 2: Nuestra Misión -->
+    <article class="story-row reverse">
+      <div class="story-media">
+        <img
+          src="images/nosotros/nuestra-mision.jpg"
+          alt="Cachorro corriendo feliz sobre el pasto"
+          (error)="onImageError($event)"
+        />
+      </div>
+      <div class="story-content">
+        <h2>Nuestra Misión</h2>
+        <p>
+          Promover el bienestar de las mascotas a través de productos naturales, seguros y
+          deliciosos. Trabajamos con responsabilidad, pasión y respeto por la vida animal.
+        </p>
+      </div>
+    </article>
+
+    <!-- Bloque 3: Visión -->
+    <section class="vision-card" aria-labelledby="vision-title">
+      <h2 id="vision-title">Visión</h2>
+      <p>
+        Ser la marca preferida de snacks naturales para mascotas en todo el país, reconocida por
+        nuestra calidad, transparencia y amor por los animales.
+      </p>
+      <a routerLink="/productos" class="btn-catalog">Explorar productos</a>
+    </section>
+  </div>
+</section>

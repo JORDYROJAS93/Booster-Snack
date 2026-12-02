@@ -1,0 +1,152 @@
+.about-page {
+  padding: 56px 24px 80px;
+  background-color: #ffffff;
+  color: #1f2937;
+}
+
+.about-container {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.about-header {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.about-header h1 {
+  margin: 0 0 10px;
+  font-size: 2.35rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #6b7280;
+}
+
+.story-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 44px;
+  align-items: center;
+}
+
+.story-row.reverse .story-media {
+  order: 2;
+}
+
+.story-row.reverse .story-content {
+  order: 1;
+}
+
+.story-media {
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+  background-color: #f3f4f6;
+}
+
+.story-media img {
+  display: block;
+  width: 100%;
+  height: 280px;
+  object-fit: cover;
+}
+
+.story-content h2 {
+  margin: 0 0 12px;
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.story-content p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #4b5563;
+}
+
+.vision-card {
+  background-color: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 36px 28px;
+  text-align: center;
+  max-width: 780px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.vision-card h2 {
+  margin: 0 0 12px;
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.vision-card p {
+  margin: 0 auto 22px;
+  max-width: 620px;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #4b5563;
+}
+
+.btn-catalog {
+  display: inline-block;
+  padding: 10px 22px;
+  border-radius: 8px;
+  background-color: #16a34a;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-catalog:hover {
+  background-color: #15803d;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+  .about-page {
+    padding: 36px 18px 56px;
+  }
+
+  .about-container {
+    gap: 36px;
+  }
+
+  .about-header h1 {
+    font-size: 1.9rem;
+  }
+
+  .story-row,
+  .story-row.reverse {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .story-row.reverse .story-media,
+  .story-row.reverse .story-content {
+    order: initial;
+  }
+
+  .story-media img {
+    height: 220px;
+  }
+
+  .vision-card {
+    padding: 28px 20px;
+  }
+}

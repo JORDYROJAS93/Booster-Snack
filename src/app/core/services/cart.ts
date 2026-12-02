@@ -72,31 +72,38 @@ export class CartService {
     this.items.set([]);
   }
 
-  sendOrderToWhatsApp(customerName: string) {
+  sendOrderToWhatsApp(customerName: string, customerEmail?: string) {
     if (!this.isBrowser || this.items().length === 0) return;
 
     const lines = this.items().map((item, index) => {
+      const unitPrice = item.product.price.toFixed(2);
       const subtotal = (item.product.price * item.quantity).toFixed(2);
-      return `${index + 1}. ${item.product.name} (x${item.quantity}) - S/. ${subtotal}`;
+      return `${index + 1}. ${item.product.name} | Cant: ${item.quantity} | S/. ${unitPrice} c/u -> S/. ${subtotal}`;
     });
 
+    const totalUnits = this.totalItems();
     const total = this.totalAmount().toFixed(2);
     const client = customerName || 'Invitado';
+    const contactLine = customerEmail ? `*Contacto:* ${customerEmail}` : null;
 
     const message = [
-      '\u{1F356} *NUEVO PEDIDO - BOOSTER SNACK* \u{1F356}',
+      '*NUEVO PEDIDO - BOOSTER SNACK*',
       '',
-      `\u{1F464} *Cliente:* ${client}`,
-      '\u{1F4CB} *Detalle del pedido:*',
+      `*Cliente:* ${client}`,
+      ...(contactLine ? [contactLine] : []),
+      `*Unidades:* ${totalUnits}`,
+      '',
+      '*Detalle:*',
       ...lines,
       '',
-      `\u{1F4B0} *TOTAL A PAGAR: S/. ${total}*`,
+      `*TOTAL A PAGAR: S/. ${total}*`,
       '',
-      'Por favor, conf\u00EDrmame la disponibilidad y m\u00E9todos de pago. \u00A1Gracias!'
+      'Por favor, confírmame disponibilidad y métodos de pago. ¡Gracias!'
     ].join('\n');
 
     const encodedMessage = encodeURIComponent(message);
     const whatsappUrl = `https://wa.me/${this.VENDOR_PHONE}?text=${encodedMessage}`;
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   }
+
 }
