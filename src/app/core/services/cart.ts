@@ -5,7 +5,7 @@ import { Product } from '../models/product';
 
 @Injectable({ providedIn: 'root' })
 export class CartService {
-  private readonly VENDOR_PHONE = '51999999999';
+  private readonly VENDOR_PHONE = '51991034053';
   private platformId = inject(PLATFORM_ID);
   private isBrowser = isPlatformBrowser(this.platformId);
 
@@ -32,8 +32,12 @@ export class CartService {
     if (!this.isBrowser) {
       return [];
     }
-    const saved = localStorage.getItem('booster_cart');
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const saved = localStorage.getItem('booster_cart');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
   }
 
   addToCart(product: Product) {
@@ -71,20 +75,28 @@ export class CartService {
   sendOrderToWhatsApp(customerName: string) {
     if (!this.isBrowser || this.items().length === 0) return;
 
-    let message = `🐾 *NUEVO PEDIDO - BOOSTER SNACK* 🐾\n\n`;
-    message += `👤 *Cliente:* ${customerName || 'Invitado'}\n`;
-    message += `📋 *Detalle del pedido:*\n`;
-
-    this.items().forEach((item, index) => {
+    const lines = this.items().map((item, index) => {
       const subtotal = (item.product.price * item.quantity).toFixed(2);
-      message += `${index + 1}. ${item.product.name} (x${item.quantity}) - S/. ${subtotal}\n`;
+      return `${index + 1}. ${item.product.name} (x${item.quantity}) - S/. ${subtotal}`;
     });
 
-    message += `\n💰 *TOTAL A PAGAR: S/. ${this.totalAmount().toFixed(2)}*\n\n`;
-    message += `Por favor, confírmame la disponibilidad y métodos de pago. ¡Gracias!`;
+    const total = this.totalAmount().toFixed(2);
+    const client = customerName || 'Invitado';
+
+    const message = [
+      '\u{1F356} *NUEVO PEDIDO - BOOSTER SNACK* \u{1F356}',
+      '',
+      `\u{1F464} *Cliente:* ${client}`,
+      '\u{1F4CB} *Detalle del pedido:*',
+      ...lines,
+      '',
+      `\u{1F4B0} *TOTAL A PAGAR: S/. ${total}*`,
+      '',
+      'Por favor, conf\u00EDrmame la disponibilidad y m\u00E9todos de pago. \u00A1Gracias!'
+    ].join('\n');
 
     const encodedMessage = encodeURIComponent(message);
     const whatsappUrl = `https://wa.me/${this.VENDOR_PHONE}?text=${encodedMessage}`;
-    window.open(whatsappUrl, '_blank');
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   }
 }

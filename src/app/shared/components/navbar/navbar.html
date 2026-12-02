@@ -2,7 +2,7 @@
   <div class="nav-container">
     <!-- Logo y Nombre -->
     <a routerLink="/" class="brand">
-      <img src="assets/logo-booster.png" alt="Booster Snack" class="logo" />
+      <img src="images/logo/BoosterSnack.png" alt="Booster Snack" class="logo" />
       <span>Booster Snack</span>
     </a>
 
@@ -17,6 +17,11 @@
       <a routerLink="/nosotros" routerLinkActive="active-link" (click)="menuOpen.set(false)">Nosotros</a>
       <a routerLink="/productos" routerLinkActive="active-link" (click)="menuOpen.set(false)">Productos</a>
       <a routerLink="/contacto" routerLinkActive="active-link" (click)="menuOpen.set(false)">Contacto</a>
+
+      <!-- Enlace exclusivo para Administrador -->
+      @if (authService.isAdmin$ | async) {
+        <a routerLink="/admin" routerLinkActive="active-link" (click)="menuOpen.set(false)">Admin</a>
+      }
 
       <!-- Sesión de Usuario -->
       @if (authService.user$ | async; as user) {

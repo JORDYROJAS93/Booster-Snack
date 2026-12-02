@@ -1,0 +1,112 @@
+<section class="admin-page">
+  <h1>Panel de Administración - Booster Snack</h1>
+
+  <form class="admin-form" (ngSubmit)="onSaveProduct()">
+    <div class="field">
+      <label for="prod-name">Nombre del producto</label>
+      <input
+        id="prod-name"
+        type="text"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
+        name="name"
+        required
+      />
+    </div>
+
+    <div class="field">
+      <label for="prod-price">Precio (S/.)</label>
+      <input
+        id="prod-price"
+        type="number"
+        step="0.01"
+        [ngModel]="price()"
+        (ngModelChange)="price.set($event)"
+        name="price"
+        required
+      />
+    </div>
+
+    <div class="field">
+      <label for="prod-category">Categoría</label>
+      <select
+        id="prod-category"
+        [ngModel]="category()"
+        (ngModelChange)="category.set($event)"
+        name="category"
+      >
+        <option value="Perros">Perros</option>
+        <option value="Gatos">Gatos</option>
+        <option value="Snacks">Snacks</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="prod-stock">Stock</label>
+      <input
+        id="prod-stock"
+        type="number"
+        [ngModel]="stock()"
+        (ngModelChange)="stock.set($event)"
+        name="stock"
+      />
+    </div>
+
+    <div class="field full">
+      <label for="prod-img">Ruta de imagen (ej. images/productos/pollo.png)</label>
+      <input
+        id="prod-img"
+        type="text"
+        [ngModel]="imageUrl()"
+        (ngModelChange)="imageUrl.set($event)"
+        name="imageUrl"
+        placeholder="images/productos/pollo.png"
+      />
+    </div>
+
+    <div class="field full">
+      <label for="prod-desc">Descripción</label>
+      <textarea
+        id="prod-desc"
+        rows="2"
+        [ngModel]="description()"
+        (ngModelChange)="description.set($event)"
+        name="description"
+      ></textarea>
+    </div>
+
+    <div class="field full form-actions">
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Guardando...' : (editingId() ? 'Guardar cambios' : 'Agregar producto') }}
+      </button>
+
+      @if (editingId()) {
+        <button type="button" class="btn-secondary" (click)="cancelEdit()">
+          Cancelar
+        </button>
+      }
+    </div>
+
+    @if (statusMessage()) {
+      <p class="status-msg full">{{ statusMessage() }}</p>
+    }
+  </form>
+
+  <h2>Productos registrados ({{ products().length }})</h2>
+  <div class="admin-list">
+    @for (item of products(); track item.id) {
+      <div class="admin-row">
+        <div class="row-info">
+          <strong>{{ item.name }}</strong>
+          <span>{{ item.category }} — S/. {{ item.price.toFixed(2) }} (Stock: {{ item.stock ?? 0 }})</span>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn-edit" (click)="startEdit(item)">Editar</button>
+          <button type="button" class="btn-delete" (click)="onDeleteProduct(item.id)">Eliminar</button>
+        </div>
+      </div>
+    } @empty {
+      <p>Aún no hay productos en Firestore.</p>
+    }
+  </div>
+</section>
