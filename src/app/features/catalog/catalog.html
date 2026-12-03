@@ -53,8 +53,18 @@
             <p class="price">S/. {{ product.price.toFixed(2) }}</p>
 
             <div class="card-actions">
-              <button type="button" class="btn-outline">Leer más</button>
-              <button type="button" class="btn-buy" (click)="cartService.addToCart(product)">
+              <button
+                type="button"
+                class="btn-outline"
+                (click)="openProductDetail(product)"
+              >
+                Leer más
+              </button>
+              <button
+                type="button"
+                class="btn-buy"
+                (click)="cartService.addToCart(product)"
+              >
                 <i class="bi bi-cart-plus"></i> Comprar
               </button>
             </div>
@@ -86,6 +96,62 @@
   } @else {
     <div class="empty-state">
       <p>No se encontraron productos que coincidan con tu búsqueda.</p>
+    </div>
+  }
+
+  <!-- Modal de Detalle del Producto -->
+  @if (selectedProduct(); as prod) {
+    <div class="detail-backdrop" (click)="closeProductDetail()">
+      <div
+        class="detail-modal"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="prod.name"
+        (click)="$event.stopPropagation()"
+      >
+        <button
+          type="button"
+          class="detail-close"
+          (click)="closeProductDetail()"
+          aria-label="Cerrar detalle"
+        >
+          ✕
+        </button>
+
+        <div class="detail-grid">
+          <div class="detail-image-box">
+            <img
+              [src]="getProductImage(prod.imageUrl)"
+              [alt]="prod.name"
+              (error)="onImageError($event)"
+            />
+          </div>
+
+          <div class="detail-info">
+            <span class="detail-category">{{ prod.category }}</span>
+            <h2>{{ prod.name }}</h2>
+            <p class="detail-price">S/. {{ prod.price.toFixed(2) }}</p>
+            <p class="detail-stock">
+              Stock disponible: <strong>{{ prod.stock ?? 0 }}</strong>
+            </p>
+            <p class="detail-description">
+              {{ prod.description || 'Snack natural para mascotas sin conservantes artificiales.' }}
+            </p>
+
+            <div class="detail-actions">
+              <button
+                type="button"
+                class="btn-buy"
+                [disabled]="(prod.stock ?? 0) <= 0"
+                (click)="cartService.addToCart(prod); closeProductDetail()"
+              >
+                <i class="bi bi-cart-plus"></i>
+                {{ (prod.stock ?? 0) > 0 ? 'Agregar al carrito' : 'Sin stock' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   }
 </section>

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CartService } from '../../core/services/cart';
 import { ProductService } from '../../core/services/product';
+import { Product } from '../../core/models/product';
 
 @Component({
   selector: 'app-catalog',
@@ -22,6 +23,7 @@ export class CatalogComponent {
   selectedCategory = signal('Todas');
   sortBy = signal('');
   customCategories = signal<string[]>([]);
+  selectedProduct = signal<Product | null>(null);
 
   currentPage = signal(1);
   itemsPerPage = signal(6);
@@ -61,6 +63,14 @@ export class CatalogComponent {
     const start = (this.currentPage() - 1) * this.itemsPerPage();
     return this.filteredProducts().slice(start, start + this.itemsPerPage());
   });
+
+  openProductDetail(product: Product): void {
+    this.selectedProduct.set(product);
+  }
+
+  closeProductDetail(): void {
+    this.selectedProduct.set(null);
+  }
 
   addCategory(rawName: string): string | null {
     const clean = rawName.trim();
